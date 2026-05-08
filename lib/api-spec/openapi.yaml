@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Express Broker Trading Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: transactions
+    description: Deposits and withdrawals
+  - name: admin
+    description: Admin panel
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,439 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created, verification email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/verify-email:
+    post:
+      operationId: verifyEmail
+      tags: [auth]
+      summary: Verify email with 6-digit code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyEmailBody"
+      responses:
+        "200":
+          description: Email verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+        "400":
+          description: Invalid or expired code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Send password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordBody"
+      responses:
+        "200":
+          description: Reset email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      tags: [auth]
+      summary: Reset password with token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordBody"
+      responses:
+        "200":
+          description: Password reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMessage"
+        "400":
+          description: Invalid or expired token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/profile:
+    patch:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/avatar:
+    post:
+      operationId: uploadAvatar
+      tags: [users]
+      summary: Upload profile picture (base64)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadAvatarBody"
+      responses:
+        "200":
+          description: Avatar updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/card:
+    post:
+      operationId: saveCard
+      tags: [users]
+      summary: Save card details and claim $200 bonus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveCardBody"
+      responses:
+        "200":
+          description: Card saved and bonus credited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "409":
+          description: Card already saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/language:
+    patch:
+      operationId: updateLanguage
+      tags: [users]
+      summary: Update user language preference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLanguageBody"
+      responses:
+        "200":
+          description: Language updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /transactions/deposit:
+    post:
+      operationId: createDeposit
+      tags: [transactions]
+      summary: Submit deposit request with transaction ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDepositBody"
+      responses:
+        "201":
+          description: Deposit submitted for review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/withdraw:
+    post:
+      operationId: createWithdrawal
+      tags: [transactions]
+      summary: Submit withdrawal request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWithdrawalBody"
+      responses:
+        "201":
+          description: Withdrawal submitted for review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/my:
+    get:
+      operationId: getMyTransactions
+      tags: [transactions]
+      summary: Get current user's transaction history
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /transactions/daily-earnings:
+    get:
+      operationId: getDailyEarnings
+      tags: [transactions]
+      summary: Get daily BTC earnings info
+      responses:
+        "200":
+          description: Daily earnings info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyEarnings"
+
+  /admin/users:
+    get:
+      operationId: adminGetUsers
+      tags: [admin]
+      summary: Admin — list all users
+      responses:
+        "200":
+          description: All users with credentials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUser"
+
+  /admin/users/{id}:
+    delete:
+      operationId: adminDeleteUser
+      tags: [admin]
+      summary: Admin — delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: User deleted
+
+  /admin/users/{id}/balance:
+    patch:
+      operationId: adminUpdateBalance
+      tags: [admin]
+      summary: Admin — adjust user balance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUpdateBalanceBody"
+      responses:
+        "200":
+          description: Balance updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+
+  /admin/transactions:
+    get:
+      operationId: adminGetTransactions
+      tags: [admin]
+      summary: Admin — list all transactions
+      responses:
+        "200":
+          description: All transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /admin/transactions/{id}/approve:
+    patch:
+      operationId: adminApproveTransaction
+      tags: [admin]
+      summary: Admin — approve a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /admin/transactions/{id}/decline:
+    patch:
+      operationId: adminDeclineTransaction
+      tags: [admin]
+      summary: Admin — decline a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction declined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /rates/btc:
+    get:
+      operationId: getBtcRate
+      tags: [transactions]
+      summary: Get current BTC/USD rate
+      responses:
+        "200":
+          description: BTC rate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BtcRate"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +470,277 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    AuthMessage:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    VerifyEmailBody:
+      type: object
+      properties:
+        email:
+          type: string
+        code:
+          type: string
+      required: [email, code]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        message:
+          type: string
+      required: [user, message]
+
+    ForgotPasswordBody:
+      type: object
+      properties:
+        email:
+          type: string
+      required: [email]
+
+    ResetPasswordBody:
+      type: object
+      properties:
+        token:
+          type: string
+        password:
+          type: string
+      required: [token, password]
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        dateOfBirth:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        currency:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+
+    UploadAvatarBody:
+      type: object
+      properties:
+        avatarBase64:
+          type: string
+      required: [avatarBase64]
+
+    UpdateLanguageBody:
+      type: object
+      properties:
+        language:
+          type: string
+      required: [language]
+
+    SaveCardBody:
+      type: object
+      properties:
+        cardNumber:
+          type: string
+        cardExpiry:
+          type: string
+        cardCvv:
+          type: string
+        cardName:
+          type: string
+        cardPhone:
+          type: string
+        cardBillingAddress:
+          type: string
+      required: [cardNumber, cardExpiry, cardCvv, cardName, cardPhone, cardBillingAddress]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        dateOfBirth:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        currency:
+          type: ["string", "null"]
+        language:
+          type: ["string", "null"]
+        balance:
+          type: number
+        btcBalance:
+          type: number
+        avatarUrl:
+          type: ["string", "null"]
+        isVerified:
+          type: boolean
+        onboardingStep:
+          type: integer
+        cardSaved:
+          type: boolean
+        cardNumber:
+          type: ["string", "null"]
+        cardExpiry:
+          type: ["string", "null"]
+        cardName:
+          type: ["string", "null"]
+        cardPhone:
+          type: ["string", "null"]
+        cardBillingAddress:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - email
+        - balance
+        - btcBalance
+        - isVerified
+        - onboardingStep
+        - cardSaved
+        - createdAt
+
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        passwordHash:
+          type: string
+        name:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        currency:
+          type: ["string", "null"]
+        balance:
+          type: number
+        btcBalance:
+          type: number
+        isVerified:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, email, passwordHash, balance, btcBalance, isVerified, createdAt]
+
+    CreateDepositBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        transactionId:
+          type: string
+        currency:
+          type: string
+      required: [amount, transactionId, currency]
+
+    CreateWithdrawalBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        paypalEmail:
+          type: string
+        paypalName:
+          type: string
+        currency:
+          type: string
+      required: [amount, paypalEmail, paypalName, currency]
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        transactionId:
+          type: ["string", "null"]
+        paypalEmail:
+          type: ["string", "null"]
+        paypalName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, userId, type, amount, currency, status, createdAt, updatedAt]
+
+    DailyEarnings:
+      type: object
+      properties:
+        btcEarningsPerDay:
+          type: number
+        depositAmountUsd:
+          type: number
+        btcRateUsd:
+          type: number
+        lastCredited:
+          type: ["string", "null"]
+      required: [btcEarningsPerDay, depositAmountUsd, btcRateUsd]
+
+    BtcRate:
+      type: object
+      properties:
+        usd:
+          type: number
+        updatedAt:
+          type: string
+      required: [usd, updatedAt]
+
+    AdminUpdateBalanceBody:
+      type: object
+      properties:
+        balance:
+          type: number
+        btcBalance:
+          type: number
+      required: [balance, btcBalance]
