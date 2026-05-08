@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Express Broker"
+version = "1.0.0"
+id = "artifacts/express-broker"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22007
+
+[services.development]
+run = "pnpm --filter @workspace/express-broker run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/express-broker", "run", "build" ]
+publicDir = "artifacts/express-broker/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22007"
+BASE_PATH = "/"
