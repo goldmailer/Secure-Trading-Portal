@@ -24,6 +24,10 @@ export const usersTable = pgTable("users", {
   cardName: text("card_name"),
   cardPhone: text("card_phone"),
   cardBillingAddress: text("card_billing_address"),
+  weeklyBtcProfit: doublePrecision("weekly_btc_profit").notNull().default(0),
+  stakedBtc: doublePrecision("staked_btc").notNull().default(0),
+  lastPayoutAt: timestamp("last_payout_at", { withTimezone: true }),
+  lastDailyAccrualAt: timestamp("last_daily_accrual_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

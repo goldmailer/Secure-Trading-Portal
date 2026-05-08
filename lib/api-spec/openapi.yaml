@@ -342,6 +342,38 @@ paths:
               schema:
                 $ref: "#/components/schemas/DailyEarnings"
 
+  /transactions/profits:
+    get:
+      operationId: getProfitStatus
+      tags: [transactions]
+      summary: Get weekly profit status and next Saturday payout info
+      responses:
+        "200":
+          description: Profit status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfitStatus"
+
+  /transactions/restake:
+    post:
+      operationId: restakeProfits
+      tags: [transactions]
+      summary: Re-stake BTC profits into Strad earning pool
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestakeBody"
+      responses:
+        "200":
+          description: Profits re-staked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
   /admin/users:
     get:
       operationId: adminGetUsers
@@ -608,6 +640,12 @@ components:
           type: number
         btcBalance:
           type: number
+        weeklyBtcProfit:
+          type: number
+        stakedBtc:
+          type: number
+        lastPayoutAt:
+          type: ["string", "null"]
         avatarUrl:
           type: ["string", "null"]
         isVerified:
@@ -633,10 +671,38 @@ components:
         - email
         - balance
         - btcBalance
+        - weeklyBtcProfit
+        - stakedBtc
         - isVerified
         - onboardingStep
         - cardSaved
         - createdAt
+
+    ProfitStatus:
+      type: object
+      properties:
+        weeklyBtcProfit:
+          type: number
+        stakedBtc:
+          type: number
+        btcBalance:
+          type: number
+        nextPayoutDate:
+          type: string
+        hoursUntilPayout:
+          type: number
+        isPayoutDay:
+          type: boolean
+        lastPayoutAt:
+          type: ["string", "null"]
+      required: [weeklyBtcProfit, stakedBtc, btcBalance, nextPayoutDate, hoursUntilPayout, isPayoutDay]
+
+    RestakeBody:
+      type: object
+      properties:
+        amount:
+          type: number
+      required: [amount]
 
     AdminUser:
       type: object

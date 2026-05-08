@@ -29,8 +29,10 @@ import type {
   HealthStatus,
   LoginBody,
   LoginResponse,
+  ProfitStatus,
   RegisterBody,
   ResetPasswordBody,
+  RestakeBody,
   SaveCardBody,
   Transaction,
   UpdateLanguageBody,
@@ -1361,6 +1363,167 @@ export function useGetDailyEarnings<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get weekly profit status and next Saturday payout info
+ */
+export const getGetProfitStatusUrl = () => {
+  return `/api/transactions/profits`;
+};
+
+export const getProfitStatus = async (
+  options?: RequestInit,
+): Promise<ProfitStatus> => {
+  return customFetch<ProfitStatus>(getGetProfitStatusUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProfitStatusQueryKey = () => {
+  return [`/api/transactions/profits`] as const;
+};
+
+export const getGetProfitStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProfitStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getProfitStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProfitStatusQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProfitStatus>>> = ({
+    signal,
+  }) => getProfitStatus({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProfitStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProfitStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProfitStatus>>
+>;
+export type GetProfitStatusQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get weekly profit status and next Saturday payout info
+ */
+
+export function useGetProfitStatus<
+  TData = Awaited<ReturnType<typeof getProfitStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getProfitStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProfitStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Re-stake BTC profits into Strad earning pool
+ */
+export const getRestakeProfitsUrl = () => {
+  return `/api/transactions/restake`;
+};
+
+export const restakeProfits = async (
+  restakeBody: RestakeBody,
+  options?: RequestInit,
+): Promise<User> => {
+  return customFetch<User>(getRestakeProfitsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(restakeBody),
+  });
+};
+
+export const getRestakeProfitsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restakeProfits>>,
+    TError,
+    { data: BodyType<RestakeBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof restakeProfits>>,
+  TError,
+  { data: BodyType<RestakeBody> },
+  TContext
+> => {
+  const mutationKey = ["restakeProfits"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof restakeProfits>>,
+    { data: BodyType<RestakeBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return restakeProfits(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RestakeProfitsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof restakeProfits>>
+>;
+export type RestakeProfitsMutationBody = BodyType<RestakeBody>;
+export type RestakeProfitsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Re-stake BTC profits into Strad earning pool
+ */
+export const useRestakeProfits = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof restakeProfits>>,
+    TError,
+    { data: BodyType<RestakeBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof restakeProfits>>,
+  TError,
+  { data: BodyType<RestakeBody> },
+  TContext
+> => {
+  return useMutation(getRestakeProfitsMutationOptions(options));
+};
 
 /**
  * @summary Admin — list all users

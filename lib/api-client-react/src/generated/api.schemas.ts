@@ -49,6 +49,10 @@ export interface User {
   language?: string | null;
   balance: number;
   btcBalance: number;
+  weeklyBtcProfit: number;
+  stakedBtc: number;
+  /** @nullable */
+  lastPayoutAt?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
   isVerified: boolean;
@@ -111,6 +115,21 @@ export interface SaveCardBody {
   cardName: string;
   cardPhone: string;
   cardBillingAddress: string;
+}
+
+export interface ProfitStatus {
+  weeklyBtcProfit: number;
+  stakedBtc: number;
+  btcBalance: number;
+  nextPayoutDate: string;
+  hoursUntilPayout: number;
+  isPayoutDay: boolean;
+  /** @nullable */
+  lastPayoutAt?: string | null;
+}
+
+export interface RestakeBody {
+  amount: number;
 }
 
 export interface AdminUser {

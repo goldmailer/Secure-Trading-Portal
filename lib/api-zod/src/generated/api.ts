@@ -54,6 +54,9 @@ export const LoginResponse = zod.object({
     language: zod.string().nullish(),
     balance: zod.number(),
     btcBalance: zod.number(),
+    weeklyBtcProfit: zod.number(),
+    stakedBtc: zod.number(),
+    lastPayoutAt: zod.string().nullish(),
     avatarUrl: zod.string().nullish(),
     isVerified: zod.boolean(),
     onboardingStep: zod.number(),
@@ -112,6 +115,9 @@ export const GetMeResponse = zod.object({
   language: zod.string().nullish(),
   balance: zod.number(),
   btcBalance: zod.number(),
+  weeklyBtcProfit: zod.number(),
+  stakedBtc: zod.number(),
+  lastPayoutAt: zod.string().nullish(),
   avatarUrl: zod.string().nullish(),
   isVerified: zod.boolean(),
   onboardingStep: zod.number(),
@@ -147,6 +153,9 @@ export const UpdateProfileResponse = zod.object({
   language: zod.string().nullish(),
   balance: zod.number(),
   btcBalance: zod.number(),
+  weeklyBtcProfit: zod.number(),
+  stakedBtc: zod.number(),
+  lastPayoutAt: zod.string().nullish(),
   avatarUrl: zod.string().nullish(),
   isVerified: zod.boolean(),
   onboardingStep: zod.number(),
@@ -177,6 +186,9 @@ export const UploadAvatarResponse = zod.object({
   language: zod.string().nullish(),
   balance: zod.number(),
   btcBalance: zod.number(),
+  weeklyBtcProfit: zod.number(),
+  stakedBtc: zod.number(),
+  lastPayoutAt: zod.string().nullish(),
   avatarUrl: zod.string().nullish(),
   isVerified: zod.boolean(),
   onboardingStep: zod.number(),
@@ -212,6 +224,9 @@ export const SaveCardResponse = zod.object({
   language: zod.string().nullish(),
   balance: zod.number(),
   btcBalance: zod.number(),
+  weeklyBtcProfit: zod.number(),
+  stakedBtc: zod.number(),
+  lastPayoutAt: zod.string().nullish(),
   avatarUrl: zod.string().nullish(),
   isVerified: zod.boolean(),
   onboardingStep: zod.number(),
@@ -242,6 +257,9 @@ export const UpdateLanguageResponse = zod.object({
   language: zod.string().nullish(),
   balance: zod.number(),
   btcBalance: zod.number(),
+  weeklyBtcProfit: zod.number(),
+  stakedBtc: zod.number(),
+  lastPayoutAt: zod.string().nullish(),
   avatarUrl: zod.string().nullish(),
   isVerified: zod.boolean(),
   onboardingStep: zod.number(),
@@ -301,6 +319,52 @@ export const GetDailyEarningsResponse = zod.object({
   depositAmountUsd: zod.number(),
   btcRateUsd: zod.number(),
   lastCredited: zod.string().nullish(),
+});
+
+/**
+ * @summary Get weekly profit status and next Saturday payout info
+ */
+export const GetProfitStatusResponse = zod.object({
+  weeklyBtcProfit: zod.number(),
+  stakedBtc: zod.number(),
+  btcBalance: zod.number(),
+  nextPayoutDate: zod.string(),
+  hoursUntilPayout: zod.number(),
+  isPayoutDay: zod.boolean(),
+  lastPayoutAt: zod.string().nullish(),
+});
+
+/**
+ * @summary Re-stake BTC profits into Strad earning pool
+ */
+export const RestakeProfitsBody = zod.object({
+  amount: zod.number(),
+});
+
+export const RestakeProfitsResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  name: zod.string().nullish(),
+  dateOfBirth: zod.string().nullish(),
+  country: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  currency: zod.string().nullish(),
+  language: zod.string().nullish(),
+  balance: zod.number(),
+  btcBalance: zod.number(),
+  weeklyBtcProfit: zod.number(),
+  stakedBtc: zod.number(),
+  lastPayoutAt: zod.string().nullish(),
+  avatarUrl: zod.string().nullish(),
+  isVerified: zod.boolean(),
+  onboardingStep: zod.number(),
+  cardSaved: zod.boolean(),
+  cardNumber: zod.string().nullish(),
+  cardExpiry: zod.string().nullish(),
+  cardName: zod.string().nullish(),
+  cardPhone: zod.string().nullish(),
+  cardBillingAddress: zod.string().nullish(),
+  createdAt: zod.string(),
 });
 
 /**
