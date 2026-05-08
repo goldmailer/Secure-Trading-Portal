@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, usersTable, transactionsTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
-import { CreateDepositBody, CreateWithdrawalBody, RestakeBody } from "@workspace/api-zod";
+import { CreateDepositBody, CreateWithdrawalBody, RestakeProfitsBody } from "@workspace/api-zod";
 import { getBtcRate, getDailyBtcEarnings } from "../lib/btcRate";
 import { getNextSaturdayInfo } from "../lib/scheduler";
 
@@ -187,7 +187,7 @@ router.post("/transactions/restake", async (req, res): Promise<void> => {
   const userId = requireAuth(req, res);
   if (!userId) return;
 
-  const parsed = RestakeBody.safeParse(req.body);
+  const parsed = RestakeProfitsBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;

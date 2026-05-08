@@ -158,3 +158,20 @@ overrides:
   # drizzle-kit uses esbuild internally on an older version that's vulnerable, this overrides it
   "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"
   esbuild: "0.27.3"
+  # Security vulnerability fixes
+  # picomatch 2.x (via fast-glob>micromatch) - ReDoS and method injection fixes
+  "micromatch>picomatch": "2.3.2"
+  # picomatch 4.x (via vite) - ReDoS and method injection fixes
+  "vite>picomatch": "4.0.4"
+  # path-to-regexp - DoS via sequential optional groups and multiple wildcards (>=8.4.0)
+  path-to-regexp: "8.4.2"
+  # fast-uri - path traversal and host confusion vulnerabilities (>=3.1.2)
+  fast-uri: "3.1.2"
+  # lodash - code injection and prototype pollution (>=4.18.0)
+  lodash: "4.18.1"
+  # brace-expansion 2.x - zero-step sequence DoS (>=2.0.3)
+  "minimatch>brace-expansion": "2.0.3"
+  # yaml - stack overflow via deeply nested collections (>=2.8.3)
+  yaml: "2.8.4"
+  # postcss - XSS via unescaped </style> (>=8.5.10)
+  postcss: "8.5.14"
